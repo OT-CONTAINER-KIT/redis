@@ -47,6 +47,9 @@ redis_mode_setup() {
 
         POD_HOSTNAME=$(hostname)
         POD_IP=$(hostname -i)
+        if [[ "${NODEPORT}" != "true" && -n "${POD_IP}" && "${POD_IP}" != *[[:space:]]* ]]; then
+            echo "replica-announce-ip ${POD_IP}" >> /etc/redis/redis.conf
+        fi
         sed -i -e "/myself/ s/[0-9]\{1,3\}\.[0-9]\{1,3\}\.[0-9]\{1,3\}\.[0-9]\{1,3\}/${POD_IP}/" "${NODE_CONF_DIR}/nodes.conf"
     elif [[ "${SETUP_MODE}" == "replication" ]]; then
         echo "Setting up redis in replication mode"
